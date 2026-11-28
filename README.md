@@ -1,18 +1,15 @@
-# 鲜天麻智能分级系统（课程演示原型 · Java Web 版）
-
-基于「基于智能识别与大模型解释的鲜天麻分级系统」课程论文实现的 **可运行演示原型**。
-沿用论文中的五模块业务流程与分层架构，用 Java Web（Spring Boot）重写。
+# 鲜天麻智能分级系统
+基于「基于智能识别与大模型解释的鲜天麻分级系统」课程论文实现的
 
 系统提供**两套可切换的分级引擎**（`application.properties` 中 `app.engine`）：
 
 | 引擎 | 说明 | 是否需要显卡/权重 |
 |---|---|---|
-| `simulated`（默认备选） | 纯规则模拟，开箱即跑，不联网不装模型 | 不需要 |
+| `simulated`
 | `real`（当前启用） | **GroundingDINO 开放词汇检测 + SAM 像素级分割**出掩码与缺陷，**Qwen2.5-VL-3B** 出解释 | 需要 CUDA 显卡 + 约 8.5GB 模型权重 |
 
-> 说明：真实引擎用**别人在海量数据上预训练好的通用模型**，通过英文文字提示（如 `brown oval root`、
+
 > `brown spot on root`）零标注地检出天麻主体与表面斑点——不针对天麻训练，因此对特定缺陷不会 100% 准。
-> 旧的 U-Net 权重训练数据实为香蕉，已弃用。条文为教学演示节选，分级阈值为演示分档，**不可用于真实收购定价**。
 
 ### 本次升级功能
 - **一张图多个天麻**：自动检测 1–n 个天麻，逐个分割、分级、估重、生成解释；多个时对话框内以表格汇总。
@@ -53,51 +50,7 @@ mvnw.cmd spring-boot:run
 > Qwen2.5-VL-3B 权重（约 7.5GB）已下载到 `models/qwen2.5-vl-3b/`，解释层与对话默认走真实大模型；
 > 若删除权重则自动降级为**基于真实分割数据的结构化模板**，功能不受影响。
 
----
 
-## 一、快速启动（模拟引擎备选）
-
-若只想跑业务流程、不装任何模型，把 `application.properties` 改为 `app.engine=simulated` 后直接启动 Java 即可，
-无需执行上面的 Python 步骤。
-
-### 环境要求
-- **JDK 17+**（已在 JDK 27 验证）
-- 无需单独安装 Maven —— 项目自带 Maven Wrapper
-
-### 启动方式
-
-### 环境要求
-- **JDK 17+**（已在 JDK 27 验证）
-- 无需单独安装 Maven —— 项目自带 Maven Wrapper
-
-### 启动方式
-
-**先设置 JAVA_HOME**（本机 JDK 路径示例，若已配置可跳过）：
-
-```bash
-# Windows Git Bash / PowerShell
-export JAVA_HOME="C:/Users/Administrator/.jdks/openjdk-27.0.1.0.3"   # 按你本机 JDK 路径调整
-```
-
-**方式 A：命令行（推荐）**
-
-在项目根目录执行：
-
-```bash
-# Windows
-mvnw.cmd spring-boot:run
-
-# Linux / macOS
-./mvnw spring-boot:run
-```
-
-**方式 B：IntelliJ IDEA**
-
-1. File → Open，选择本目录（`GEG SYSTEM`）
-2. 若首次打开提示 "Load Maven Projects"，点击确认；如编译报 `程序包 org.springframework.xxx 不存在`，执行 `File → Reload All` 或右键 `pom.xml → Maven → Reload Project`
-3. 等待依赖下载完成（Maven 依赖由 `.idea/libraries/Maven_Dependencies.xml` 同步给 IDEA 编译器）
-4. 在右上角运行配置下拉框选择 **GastrodiaApplication**（已内置于 `.idea/runConfigurations/`，含消除 SQLite 原生库警告的 JVM 参数），点击运行
-   - 若用右键 `main` 方法生成的临时配置，可手动在 VM options 加上 `--enable-native-access=ALL-UNNAMED`
    - 确保 Project SDK 为 JDK 17+
 
 ### 访问
@@ -216,10 +169,3 @@ GEG SYSTEM/
 | `app.knowledge-file` | classpath:knowledge/clauses.json | 条文知识库 |
 | `app.low-confidence-threshold` | 0.6 | 低置信转人工阈值（演示经验值） |
 
----
-
-## 七、免责声明
-
-- 视觉分割与多模态大模型为**模拟实现**，输出结果仅用于演示流程，不代表真实识别精度。
-- 条文节选仅用于教学演示，正式使用须由业务部门核对标准版本与适用范围。
-- 系统定位为**辅助工具**，非自动定价系统。
