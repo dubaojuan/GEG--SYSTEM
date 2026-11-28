@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鲜天麻智能分级系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">🌿</span>
+        <div>
+            <h1>鲜天麻智能分级系统</h1>
+            <p>基于智能识别与大模型解释</p>
+        </div>
+    </div>
+    <span class="mode-badge" id="engineBadge">模型状态检测中…</span>
+</header>
+
+<div class="app-shell">
+    <!-- 左侧目录：两部分 -->
+    <nav class="sidebar">
+        <div class="nav-group">
+            <div class="nav-caption">工作台</div>
+            <button class="nav-item active" data-view="grade" id="navGrade">
+                <span class="nav-icon">🔬</span>
+                <span class="nav-text"><strong>分级查询</strong><small>样品判定与大模型对话</small></span>
+            </button>
+        </div>
+        <div class="nav-group">
+            <div class="nav-caption">数据管理</div>
+            <button class="nav-item" data-view="history" id="navHistory">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text"><strong>历史查询</strong><small>记录检索与导出</small></span>
+            </button>
+        </div>
+        <div class="sidebar-foot">
+            <div class="foot-line">检测引擎</div>
+            <div class="foot-val" id="sideEngine">—</div>
+        </div>
+    </nav>
+
+    <!-- ============ 视图1：分级查询 ============ -->
+    <main class="view" id="viewGrade">
+        <div class="grade-layout">
+            <!-- 左：样品录入 -->
+            <section class="panel panel-intake">
+                <h2 class="panel-title"><span class="step">1</span> 样品录入</h2>
+
+                <div class="form-group">
+                    <label>样品照片 <span class="required">*</span> <span class="hint">可含 1–n 个天麻，自动逐个检测</span></label>
+                    <label class="upload-box" id="boxImage">
+                        <input type="file" id="fileImage" accept="image/*" hidden>
+                        <div class="upload-inner">
+                            <span class="cam">📷</span>
+                            <span class="upload-label">点击上传样品照片</span>
+                            <img id="previewImage" class="preview" alt="">
+                            <span class="change" id="changeImage">选择图片</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>单重 (克) <span class="optional">（可选）</span></label>
+                        <input type="number" id="weight" step="0.1" min="0" max="1000" placeholder="留空按像素估算">
+                    </div>
+                    <div class="form-group">
+                        <label>最大长径 (毫米) <span class="optional">（可选）</span></label>
+                        <input type="number" id="length" step="0.1" min="0" max="300" placeholder="留空按像素估算">
+                    </div>
+                </div>
+                <p class="tip" id="estimateTip">💡 单重/长径留空时，系统按主体像素面积估算（仅供参考）。</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>批次号 <span class="optional">（可选）</span></label>
+                        <input type="text" id="batchNo" placeholder="如 B-20261121">
+                    </div>
+                    <div class="form-group">
+                        <label>产地 <span class="optional">（可选）</span></label>
+                        <input type="text" id="origin" placeholder="如 云南昭通">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>采挖日期 <span class="optional">（可选）</span></label>
+                    <input type="date" id="harvestDate">
+                </div>
+
+                <div id="formError" class="form-error" hidden></div>
+                <button id="btnSubmit" class="btn btn-primary btn-block">开始判定</button>
+                <p class="tip">提示：仅照片必填，其余留空即可；检测与解释均由真实模型完成。</p>
+            </section>
+
+            <!-- 右：对话框式判定结果 -->
+            <section class="panel panel-chat">
+                <div class="chat-head">
+                    <h2 class="panel-title"><span class="step">2</span> 判定对话</h2>
+                    <span class="chat-sub" id="chatSub">等待样品录入</span>
+                </div>
+
+                <div class="chat-thread" id="chatThread">
+                    <div class="chat-msg bot">
+                        <div class="avatar">🤖</div>
+                        <div class="bubble">
+                            <div class="bubble-name">分级助手</div>
+                            你好，请在左侧上传鲜天麻照片（可含多个），然后点击「开始判定」。
+                            我会检测每个天麻、给出等级与依据，并把分割叠加图和原图一起展示，你可以继续向我追问。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="就判定结果追问，如：为什么判三级？缺陷1检测错误可取消标注">
+                    <button class="btn btn-qa" id="btnAsk">发送</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ============ 视图2：历史查询 ============ -->
+    <main class="view" id="viewHistory" hidden>
+        <section class="panel panel-history">
+            <div class="history-head">
+                <h2 class="panel-title"><span class="step">📋</span> 历史记录查询</h2>
+                <div class="filter-box">
+                    <input type="text" id="filterBatch" placeholder="批次号">
+                    <input type="date" id="filterFrom" title="起始日期">
+                    <input type="date" id="filterTo" title="结束日期">
+                    <select id="filterGrade">
+                        <option value="">全部等级</option>
+                        <option value="一级">一级</option>
+                        <option value="二级">二级</option>
+                        <option value="三级">三级</option>
+                        <option value="等外">等外</option>
+                    </select>
+                    <button class="btn btn-sm" id="btnFilter">查询</button>
+                    <button class="btn btn-sm btn-ghost" id="btnExport">导出CSV</button>
+                </div>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </section>
+    </main>
+</div>
+
+<!-- 详情弹窗 -->
+<div id="detailModal" class="modal" hidden>
+    <div class="modal-content">
+        <div class="modal-head">
+            <h3>判定详情</h3>
+            <button class="modal-close" id="btnCloseModal">✕</button>
+        </div>
+        <div id="detailBody" class="modal-body"></div>
+    </div>
+</div>
+
+<!-- 掩码放大查看 -->
+<div id="maskModal" class="modal" hidden>
+    <div class="modal-content modal-image">
+        <div class="modal-head">
+            <h3>分割掩码叠加图（放大）</h3>
+            <button class="modal-close" id="btnCloseMaskModal">✕</button>
+        </div>
+        <div class="mask-modal-body">
+            <div class="mask-stage" id="maskStageBig">
+                <img id="maskImageBig" class="mask-image" alt="掩码叠加图放大">
+                <div id="markLayerBig" class="mark-layer"></div>
+            </div>
+            <p class="mask-hint">点击缺陷编号可取消/恢复标注；开启「新增标注」后点击图片空白处添加</p>
+        </div>
+    </div>
+</div>
+
+<!-- 原图放大查看 -->
+<div id="originModal" class="modal" hidden>
+    <div class="modal-content modal-image">
+        <div class="modal-head">
+            <h3>原始样品照片</h3>
+            <button class="modal-close" id="btnCloseOriginModal">✕</button>
+        </div>
+        <div class="mask-modal-body">
+            <img id="originImageBig" class="origin-image-big" alt="原图放大">
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

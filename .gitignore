@@ -1,0 +1,65 @@
+# ============================================================
+# 鲜天麻智能分级系统 —— Git 忽略规则
+# 原则：只提交「源码 + 配置 + 启动脚本」，不提交依赖、模型权重、运行产物
+# 参考体积：.venv 4.5G、.wheels 2.3G、models 9.2G，均远超 GitHub 限制
+# ============================================================
+
+# ---------- 1. Python 虚拟环境与离线 wheel ----------
+.venv/
+venv/
+env/
+ENV/
+.wheels/
+*.whl
+
+# ---------- 2. 深度学习模型权重（约 9.2G，GitHub 单文件上限 100M）----------
+models/*
+!models/.gitkeep
+
+# ---------- 3. Maven / IDEA / Eclipse 构建产物 ----------
+target/
+out/
+build/
+bin/
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+# Maven Wrapper 的 jar 要提交，保证别人 clone 后能直接 ./mvnw
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- 4. Python 缓存 ----------
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------- 5. 运行期数据：数据库、上传图片与掩码 ----------
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+uploads/*
+!uploads/.gitkeep
+verify_uploads/
+
+# ---------- 6. 日志 ----------
+*.log
+logs/
+
+# ---------- 7. 根目录接口调试产物（抓包 json、记录 id 文本）----------
+/*.json
+/*.txt
+
+# ---------- 8. 系统与编辑器杂项 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+*.bak
